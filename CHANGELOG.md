@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#18](https://github.com/stac-extensions/render/issues/18))
 - Add a Planet example (`examples/item-planet.json`), demonstrating `bidx` name-based selectors on a genuine
   single multi-band asset (PlanetScope's 8-band analytic product), using STAC 1.1.0's common `bands` construct
+- Add an OpenLayers integration section ([#29](https://github.com/stac-extensions/render/pull/29))
 
 ## [2.1.0] - 2026-09-22
 
