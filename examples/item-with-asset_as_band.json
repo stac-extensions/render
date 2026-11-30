@@ -50,12 +50,33 @@
         ],
         "resampling": "average",
         "colormap": {
-          "0": "#000000",
-          "1": "#FFFFB2",
-          "2": "#FECC5C",
-          "3": "#FD8D3C",
-          "4": "#F03B20",
-          "5": "#BD0026"
+          "type": "match",
+          "stops": [
+            {
+              "value": 0,
+              "color": "#000000"
+            },
+            {
+              "value": 1,
+              "color": "#FFFFB2"
+            },
+            {
+              "value": 2,
+              "color": "#FECC5C"
+            },
+            {
+              "value": 3,
+              "color": "#FD8D3C"
+            },
+            {
+              "value": 4,
+              "color": "#F03B20"
+            },
+            {
+              "value": 5,
+              "color": "#BD0026"
+            }
+          ]
         },
         "expression": "where(rbr>0.7,5,where(rbr>0.6,4,where(rbr>0.5,3,where(rbr>0.4,2,where(rbr>0.3,1,0)))))",
         "asset_as_band": true
@@ -67,11 +88,29 @@
         ],
         "resampling": "average",
         "colormap": {
-          "0": "#000000",
-          "1": "#FED66D",
-          "2": "#F86C31",
-          "3": "#DC0000",
-          "4": "#780000"
+          "type": "match",
+          "stops": [
+            {
+              "value": 0,
+              "color": "#000000"
+            },
+            {
+              "value": 1,
+              "color": "#FED66D"
+            },
+            {
+              "value": 2,
+              "color": "#F86C31"
+            },
+            {
+              "value": 3,
+              "color": "#DC0000"
+            },
+            {
+              "value": 4,
+              "color": "#780000"
+            }
+          ]
         },
         "expression": "where(dnbr>0.659,4,where(dnbr>0.439,3,where(dnbr>0.269,2,where(dnbr>0.1,1,0))))",
         "asset_as_band": true

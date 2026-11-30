@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the 182 colormap names registered in matplotlib 3.11.2 (including `_r` variants); names are
   case-sensitive, so e.g. `ylgn` must be written `YlGn`
 
+- **BREAKING**: `colormap` is now a Colormap Object that is defined in this extension, with a `type`
+  (`interpolate`, `step` or `match`) and `stops` in data values. Each stop has a `value`, a `color` and an
+  optional `title`. The TiTiler format without a schema is no longer valid
+  ([#34](https://github.com/stac-extensions/render/issues/34),
+  [#39](https://github.com/stac-extensions/render/issues/39))
+- `colormap` takes precedence over `colormap_name`, and `rescale` does not apply to `colormap`
+  ([#39](https://github.com/stac-extensions/render/issues/39))
+
 ### Added
 
 - Extend `bidx` to accept a band name (matching the `name` of a Band Object declared on the asset via
