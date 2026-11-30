@@ -89,7 +89,7 @@
       ],
       "anyOf": [
         {
-          "$comment": "This validates the fields in Collection Assets, but does not require them.",
+          "$comment": "Renders reference Collection assets or item assets. Each render must be valid.",
           "anyOf": [
             {
               "type": "object",
@@ -107,19 +107,8 @@
           "properties": {
             "renders": {
               "type": "object",
-              "not": {
-                "additionalProperties": {
-                  "not": {
-                    "allOf": [
-                      {
-                        "$ref": "#/definitions/require_any_field"
-                      },
-                      {
-                        "$ref": "#/definitions/fields"
-                      }
-                    ]
-                  }
-                }
+              "additionalProperties": {
+                "$ref": "#/definitions/fields"
               }
             }
           }
@@ -141,89 +130,6 @@
           }
         }
       }
-    },
-    "require_any_field": {
-      "$comment": "Please list all fields here so that we can force the existence of one of them in other parts of the schemas.",
-      "anyOf": [
-        {
-          "type": "object",
-          "required": [
-            "assets"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "title"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "rescale"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "nodata"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "colormap_name"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "colormap"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "color_formula"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "resampling"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "expression"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "expression_type"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "minmax_zoom"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "bidx"
-          ]
-        },
-        {
-          "type": "object",
-          "required": [
-            "asset_as_band"
-          ]
-        }
-      ]
     },
     "fields": {
       "$comment": "Add your new fields here. Don't require them here, do that above in the corresponding schema.",
