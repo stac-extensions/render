@@ -439,11 +439,10 @@ Obviously, the same rendering can be applied to local source assets without usin
 
 ### OpenLayers
 
-[OpenLayers](https://openlayers.org/) can render both the raster and vector cases covered by this extension,
-but through different APIs. Unlike TiTiler, OpenLayers renders directly in the browser: there is no tile
-server, so a client maps `render` fields onto OpenLayers constructs itself.
-
-#### Raster: `ol/source/GeoTIFF` and `ol/layer/WebGLTile`
+[OpenLayers](https://openlayers.org/) renders directly in the browser: there is no tile server, so a client
+maps `render` fields onto OpenLayers constructs itself.
+Stylesheets for vector data are not part of this extension, see the
+[Maps Extension](https://github.com/stac-extensions/maps).
 
 A [`GeoTIFF`](https://openlayers.org/en/latest/apidoc/module-ol_source_GeoTIFF-GeoTIFFSource.html) source reads
 one or more (Cloud Optimized) GeoTIFFs, and a
@@ -457,6 +456,7 @@ renders it using a `style` expression (from [`ol/expr/expression`](https://openl
 | `['palette', index, colors]` (discrete) or `['interpolate', ...]` color stops (continuous) | `colormap_name` / `colormap` | OpenLayers ships no named palettes; color stops/values must be supplied explicitly |
 | `sources[].nodata` | `nodata` | Nodata value for that source |
 | a numeric `ol/expr/expression` assigned to `style.color`, using the same operators as above | `expression` (when `expression_type` is `application/vnd.openlayers.expression+json`) | See [ol/expr/expression](https://openlayers.org/en/latest/apidoc/module-ol_expr_expression.html) for the full operator list, including arithmetic |
+| — | `expression` (when `expression_type` is `text/x-numexpr` or not set) | OpenLayers can't read a NumExpr string. The client translates the formula to an `ol/expr/expression`, or uses a web map link that delivers the render |
 | — | `resampling` | Not exposed by `ol/source/GeoTIFF`; resampling is handled internally by the WebGL renderer |
 
 Example, rendering the [Shortwave Infra-red example](#shortwave-infra-red-visual-thermal-signature-example)'s
@@ -486,51 +486,6 @@ const layer = new TileLayer({
     ],
   },
 });
-```
-
-#### Vector: `ol/style/flat` and `ol-mapbox-style`
-
-For vector data (see the [vector example](examples/item-vector.json)), how `expression` is applied depends on
-`expression_type`:
-
-| OL construct | field | Description |
-| --- | --- | --- |
-| A [flat style](https://openlayers.org/en/latest/apidoc/module-ol_style_flat.html) property (e.g. `stroke-color`, `fill-color`) set directly to the expression | `expression` when `expression_type` is `application/vnd.openlayers.expression+json` | OpenLayers' native expression dialect can be used as-is |
-| [`stylefunction(olLayer, glStyle, sourceOrLayers)`](https://github.com/openlayers/ol-mapbox-style) from the separate `ol-mapbox-style` package | `expression` when `expression_type` is `application/vnd.maplibre.expression+json`, or a [stylesheet link](#stylesheet-links) with `type: application/vnd.mapbox.style+json` | OpenLayers does not natively understand MapLibre/Mapbox style expressions; `ol-mapbox-style` bridges them onto an existing OL layer |
-
-Native OpenLayers expression (the [vector example](examples/item-vector.json)'s `roads-by-class` render, once
-translated to `application/vnd.openlayers.expression+json`):
-
-```js
-import VectorTileLayer from 'ol/layer/VectorTile.js';
-import VectorTileSource from 'ol/source/VectorTile.js';
-
-const layer = new VectorTileLayer({
-  source: new VectorTileSource({ url: 'https://example.com/data/roads/{z}/{x}/{y}.pbf' }),
-  style: {
-    'stroke-color': [
-      'match', ['get', 'class'],
-      'motorway', '#e15c5c',
-      'primary', '#f2b46d',
-      '#cccccc',
-    ],
-    'stroke-width': 2,
-  },
-});
-```
-
-Applying an actual MapLibre/Mapbox style document, e.g. from a [stylesheet link](#stylesheet-links) with
-`type: application/vnd.mapbox.style+json`, to an existing OL layer:
-
-```js
-import { stylefunction } from 'ol-mapbox-style';
-import VectorTileLayer from 'ol/layer/VectorTile.js';
-
-const layer = new VectorTileLayer({ /* source config */ });
-
-fetch('https://example.com/styles/roads.json')
-  .then((response) => response.json())
-  .then((glStyle) => stylefunction(layer, glStyle, 'roads'));
 ```
 
 ## Links
