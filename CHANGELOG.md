@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   string ([#14](https://github.com/stac-extensions/render/issues/14)). The schema enforces it with an `enum`
   of the 182 colormap names registered in matplotlib 3.11.2 (including `_r` variants); names are
   case-sensitive, so e.g. `ylgn` must be written `YlGn`
+- `color_formula` has a defined syntax (gamma, sigmoidal contrast and saturation, as in rio-color) and the JSON
+  Schema validates it ([#NN](https://github.com/stac-extensions/render/pull/NN))
 - **Breaking:** `resampling` is a closed list of algorithms
   ([#44](https://github.com/stac-extensions/render/pull/44))
 - **Breaking:** `expression` is a string or an array, no longer an object

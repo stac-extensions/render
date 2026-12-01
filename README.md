@@ -53,7 +53,7 @@ The fields in the table below can be used in these parts of STAC documents:
 | nodata        | float, string     | Nodata value to use for this render, overriding any nodata value already defined on the referenced assets (e.g. via the [raster](https://github.com/stac-extensions/raster) extension). If not set, implementations SHOULD fall back to the asset's own nodata value. |
 | colormap_name | string    | Name of a standard [matplotlib colormap](https://matplotlib.org/3.11.2/users/explain/colors/colormaps.html) (e.g. `viridis`, `YlGn`), including the reversed `_r` variants. The schema validates it against the colormaps registered in matplotlib 3.11.2, case-sensitively. Other names are not permitted, use `colormap` instead. See [Colormaps](#colormaps). |
 | colormap      | [Colormap Object](#colormap-object) | An explicit colormap. It takes precedence over `colormap_name`. See [Colormaps](#colormaps). |
-| color_formula | string    | [Color formula](https://developmentseed.org/titiler/user_guide/rendering/#color-formula) that must be applied for a raster band                                            |
+| color_formula | string    | Color operations (gamma, contrast, saturation) to apply to the rendered bands. See [Color formula](#color-formula). |
 | resampling    | string    | Resampling algorithm to apply to the referenced assets, one of the values in [Resampling](#resampling). If not set, the renderer selects the algorithm. |
 | expression    | string, \[any] | Expression that computes the rendered value(s) from the referenced assets, e.g. a band arithmetic formula. Its dialect is given by `expression_type`. See [Expression dialects](#expression-dialects). |
 | expression_type | string  | Dialect of `expression`, one of the values in [Expression dialects](#expression-dialects). Defaults to `numexpr`. If it is set, `expression` MUST also be set. |
@@ -249,6 +249,35 @@ It is specified as a 2 dimensions array of delimited Min,Max range per band.
 A prescaling can also be performed according to the `offset` and `scale` fields value of the
 [raster](https://github.com/stac-extensions/raster) extension.
 
+## Color formula
+
+`color_formula` adjusts the colors of the image with three operations: gamma, sigmoidal contrast and saturation.
+These are generic operations that most image and mapping software has.
+The syntax and the definitions are those of [rio-color](https://github.com/mapbox/rio-color).
+
+The value is a list of operations, separated by a space or by a comma and a space:
+
+| Operation                       | Definition | Arguments |
+| ------------------------------- | ---------- | --------- |
+| `gamma BANDS VALUE`             | `out = in ^ (1 / VALUE)` | `VALUE` is greater than 0. A value greater than 1 makes the image brighter. |
+| `sigmoidal BANDS CONTRAST BIAS` | `out = (s(CONTRAST * (in - BIAS)) - s(-CONTRAST * BIAS)) / (s(CONTRAST * (1 - BIAS)) - s(-CONTRAST * BIAS))` with `s(x) = 1 / (1 + e^-x)` | `CONTRAST` 0 changes nothing, 3 is typical, 20 is a lot. A negative value applies the inverse function, which decreases the contrast. `BIAS` is between 0 and 1. A value greater than 0.5 makes the image darker. |
+| `saturation PROPORTION`         | The chroma of each pixel in the LCH color space is multiplied by `PROPORTION`. | `PROPORTION` is 0 or greater. 0 gives a grayscale image, 1 changes nothing. |
+
+The following rules apply:
+
+- `BANDS` is one to three of the letters `R`, `G`, `B` or of the digits `1`, `2`, `3`. They are the first, the
+  second and the third band of the render. `saturation` has no `BANDS` argument and needs a render with three bands.
+- The operations are applied in the given order.
+- The operations are applied after `rescale`, to values between 0 (the minimum of `rescale`) and 1 (the maximum).
+  The results are limited to this range.
+- The names of the operations and the band letters are not case-sensitive.
+
+```json
+"color_formula": "gamma RGB 1.5, sigmoidal RGB 10 0.3, saturation 1.2"
+```
+
+A renderer that can't apply an operation SHOULD ignore it and draw the render without it.
+
 ## Resampling
 
 `resampling` is the algorithm that computes a pixel of the image from the pixels of the data, when the two
@@ -337,7 +366,7 @@ by simply specifying the `url` and `assets` query parameters.
 | `unscale`       | `scale` and `offset` in `raster:bands` | Scale and Offset value defined in `scale` and `offset` fields of the corresponding `raster:bands` item                              |
 | `colormap_name` | `colormap_name`                        | Color map name defined in the `colormap_name` field, in lowercase. Not sent if `colormap` is present.                                |
 | `colormap`      | `colormap`                             | Color map converted from the [Colormap Object](#colormap-object), see below (overrides `colormap_name` if present).                 |
-| `color_formula` | `color_formula`                        | Color formula as defined in `color_formula` field of the `asset`                                                                    |
+| `color_formula` | `color_formula`                        | Color formula as defined in the `color_formula` field. TiTiler uses the same syntax.                                             |
 | `reproject`, `resampling` | `resampling`                 | `reproject` gets each value. `resampling` gets the same value only for `nearest`, `bilinear`, `cubic`, `cubic_spline`, `lanczos`, `average`, `mode` and `rms`. For the other values, `resampling` is not set. |
 | `assets=<name>\|bidx=<i1>,<i2>` (or the legacy `bidx` param) | `bidx`, resolving any name-based selector to a 1-based index via the asset's band metadata | Per-asset dataset band indexes. See [Band references](#band-references). |
 | `asset_as_band` | `asset_as_band`                        | Required when expression uses multiple single-band assets              |

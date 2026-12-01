@@ -393,7 +393,9 @@
           "$ref": "#/definitions/colormap"
         },
         "color_formula": {
-          "type": "string"
+          "$comment": "A list of the operations gamma BANDS VALUE, sigmoidal BANDS CONTRAST BIAS and saturation PROPORTION, see the README.",
+          "type": "string",
+          "pattern": "^([Gg][Aa][Mm][Mm][Aa] +[RGBrgb123]{1,3} +([0-9]+(\\.[0-9]*)?|\\.[0-9]+)|[Ss][Ii][Gg][Mm][Oo][Ii][Dd][Aa][Ll] +[RGBrgb123]{1,3} +-?([0-9]+(\\.[0-9]*)?|\\.[0-9]+) +([0-9]+(\\.[0-9]*)?|\\.[0-9]+)|[Ss][Aa][Tt][Uu][Rr][Aa][Tt][Ii][Oo][Nn] +([0-9]+(\\.[0-9]*)?|\\.[0-9]+))(,? +([Gg][Aa][Mm][Mm][Aa] +[RGBrgb123]{1,3} +([0-9]+(\\.[0-9]*)?|\\.[0-9]+)|[Ss][Ii][Gg][Mm][Oo][Ii][Dd][Aa][Ll] +[RGBrgb123]{1,3} +-?([0-9]+(\\.[0-9]*)?|\\.[0-9]+) +([0-9]+(\\.[0-9]*)?|\\.[0-9]+)|[Ss][Aa][Tt][Uu][Rr][Aa][Tt][Ii][Oo][Nn] +([0-9]+(\\.[0-9]*)?|\\.[0-9]+)))*$"
         },
         "resampling": {
           "type": "string",
