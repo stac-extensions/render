@@ -53,7 +53,7 @@ The fields in the table below can be used in these parts of STAC documents:
 | nodata        | float, string     | Nodata value to use for this render, overriding any nodata value already defined on the referenced assets (e.g. via the [raster](https://github.com/stac-extensions/raster) extension). If not set, implementations SHOULD fall back to the asset's own nodata value. |
 | colormap_name | string    | Name of a standard [matplotlib colormap](https://matplotlib.org/3.11.2/users/explain/colors/colormaps.html) (e.g. `viridis`, `YlGn`), including the reversed `_r` variants. The schema validates it against the colormaps registered in matplotlib 3.11.2, case-sensitively. Other names are not permitted, use `colormap` instead. See [Colormaps](#colormaps). |
 | colormap      | [Colormap Object](#colormap-object) | An explicit colormap. It takes precedence over `colormap_name`. See [Colormaps](#colormaps). |
-| color_formula | string    | [Color formula](https://developmentseed.org/titiler/user_guide/rendering/#color-formula) that must be applied for a raster band                                            |
+| color_formula | \[[Color Operation Object](#color-formula)] | Color operations (gamma, contrast, saturation) to apply to the rendered bands, in the given order. See [Color formula](#color-formula). |
 | resampling    | string    | Resampling algorithm to apply to the referenced assets, one of the values in [Resampling](#resampling). If not set, the renderer selects the algorithm. |
 | expression    | string, \[any] | Expression that computes the rendered value(s) from the referenced assets, e.g. a band arithmetic formula. Its dialect is given by `expression_type`. See [Expression dialects](#expression-dialects). |
 | expression_type | string  | Dialect of `expression`, one of the values in [Expression dialects](#expression-dialects). Defaults to `numexpr`. If it is set, `expression` MUST also be set. |
@@ -249,6 +249,49 @@ It is specified as a 2 dimensions array of delimited Min,Max range per band.
 A prescaling can also be performed according to the `offset` and `scale` fields value of the
 [raster](https://github.com/stac-extensions/raster) extension.
 
+## Color formula
+
+`color_formula` adjusts the colors of the image with three operations: gamma, sigmoidal contrast and saturation.
+These are generic operations that most image and mapping software has.
+The definitions are those of [rio-color](https://github.com/mapbox/rio-color).
+
+The value is an array of Color Operation Objects. Each object has these fields:
+
+| Field Name | Type       | Description |
+| ---------- | ---------- | ----------- |
+| operation  | string     | **REQUIRED**. One of `gamma`, `sigmoidal` or `saturation`. |
+| bands      | \[integer] | For `gamma` and `sigmoidal` only. The bands of the render that the operation changes, as 1-based indices (1, 2 or 3). Default: all bands of the render. |
+| value      | number     | **REQUIRED** for `gamma` and `saturation`. See the table below. |
+| contrast   | number     | **REQUIRED** for `sigmoidal`. See the table below. |
+| bias       | number     | **REQUIRED** for `sigmoidal`. See the table below. |
+
+| Operation    | Definition | Values |
+| ------------ | ---------- | ------ |
+| `gamma`      | `out = in ^ (1 / value)` | `value` is greater than 0. A value greater than 1 makes the image brighter. |
+| `sigmoidal`  | `out = (s(contrast * (in - bias)) - s(-contrast * bias)) / (s(contrast * (1 - bias)) - s(-contrast * bias))` with `s(x) = 1 / (1 + e^-x)` | `contrast` 0 changes nothing, 3 is typical, 20 is a lot. A negative value applies the inverse function, which decreases the contrast. `bias` is between 0 and 1. A value greater than 0.5 makes the image darker. |
+| `saturation` | The pixel is converted from sRGB to the CIE LCH(ab) color space (through CIE XYZ and CIE Lab, white point D65). The chroma is multiplied by `value`. Lightness and hue do not change. | `value` is 0 or greater. 0 gives a grayscale image, 1 changes nothing. |
+
+The following rules apply:
+
+- The indices in `bands` refer to the bands of the rendered image: 1 is the first band of the render.
+  They do not refer to the bands of an asset (see `bidx` for those).
+- `saturation` has no `bands` field and needs a render with three bands.
+- The operations are applied in the given order. An operation can occur more than once.
+- The operations are applied after `rescale` and before a colormap (`colormap_name` or `colormap`).
+- The operations use values between 0 and 1: 0 is the minimum of `rescale` and 1 is the maximum.
+  If `rescale` is not set, 0 and 1 are the limits of the integer data type of the data.
+  The results are limited to this range.
+
+```json
+"color_formula": [
+  {"operation": "gamma", "bands": [1, 2, 3], "value": 1.5},
+  {"operation": "sigmoidal", "bands": [1, 2, 3], "contrast": 10, "bias": 0.3},
+  {"operation": "saturation", "value": 1.2}
+]
+```
+
+A renderer that can't apply an operation SHOULD ignore it and draw the render without it.
+
 ## Resampling
 
 `resampling` is the algorithm that computes a pixel of the image from the pixels of the data, when the two
@@ -337,7 +380,7 @@ by simply specifying the `url` and `assets` query parameters.
 | `unscale`       | `scale` and `offset` in `raster:bands` | Scale and Offset value defined in `scale` and `offset` fields of the corresponding `raster:bands` item                              |
 | `colormap_name` | `colormap_name`                        | Color map name defined in the `colormap_name` field, in lowercase. Not sent if `colormap` is present.                                |
 | `colormap`      | `colormap`                             | Color map converted from the [Colormap Object](#colormap-object), see below (overrides `colormap_name` if present).                 |
-| `color_formula` | `color_formula`                        | Color formula as defined in `color_formula` field of the `asset`                                                                    |
+| `color_formula` | `color_formula`                        | The operations joined with a space, each one as `gamma <bands> <value>`, `sigmoidal <bands> <contrast> <bias>` or `saturation <value>`. `<bands>` is the indices without separator (`123` if `bands` is not set). Example: `gamma 123 1.5 sigmoidal 123 10 0.3 saturation 1.2`. |
 | `reproject`, `resampling` | `resampling`                 | `reproject` gets each value. `resampling` gets the same value only for `nearest`, `bilinear`, `cubic`, `cubic_spline`, `lanczos`, `average`, `mode` and `rms`. For the other values, `resampling` is not set. |
 | `assets=<name>\|bidx=<i1>,<i2>` (or the legacy `bidx` param) | `bidx`, resolving any name-based selector to a 1-based index via the asset's band metadata | Per-asset dataset band indexes. See [Band references](#band-references). |
 | `asset_as_band` | `asset_as_band`                        | Required when expression uses multiple single-band assets              |
