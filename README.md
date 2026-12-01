@@ -273,7 +273,7 @@ with the names that rasterio and TiTiler use:
 | `q3` | `q3` | Third quartile of the contributing pixels |
 | `sum` | `sum` | Weighted sum of the contributing pixels |
 
-A renderer that does not support the algorithm SHOULD use the nearest algorithm that it supports.
+A renderer that does not support the algorithm SHOULD use the most similar algorithm that it supports.
 
 ## Expression dialects
 
@@ -338,7 +338,7 @@ by simply specifying the `url` and `assets` query parameters.
 | `colormap_name` | `colormap_name`                        | Color map name defined in the `colormap_name` field, in lowercase. Not sent if `colormap` is present.                                |
 | `colormap`      | `colormap`                             | Color map converted from the [Colormap Object](#colormap-object), see below (overrides `colormap_name` if present).                 |
 | `color_formula` | `color_formula`                        | Color formula as defined in `color_formula` field of the `asset`                                                                    |
-| `resampling`    | `resampling`                           | Resampling method to use when reprojecting the raster.                                                                              |
+| `reproject`, `resampling` | `resampling`                 | `reproject` gets each value. `resampling` gets the same value only for `nearest`, `bilinear`, `cubic`, `cubic_spline`, `lanczos`, `average`, `mode` and `rms`. For the other values, `resampling` is not set. |
 | `assets=<name>\|bidx=<i1>,<i2>` (or the legacy `bidx` param) | `bidx`, resolving any name-based selector to a 1-based index via the asset's band metadata | Per-asset dataset band indexes. See [Band references](#band-references). |
 | `asset_as_band` | `asset_as_band`                        | Required when expression uses multiple single-band assets              |
 
@@ -390,7 +390,7 @@ Example URL, using a self-hosted or public [titiler](https://github.com/developm
 (the `assets` and `rescale` parameters are repeated, one per band):
 
 ```text
-https://<titiler-endpoint>/stac/bbox/13.86148243891681,36.95257399124932,15.111074610520053,37.94752813015372/512x512.png?url=https://raw.githubusercontent.com/stac-extensions/render/main/examples/item-sentinel2.json&assets=B12&assets=B08&assets=B04&resampling_method=nearest&rescale=0,5000&rescale=0,7000&rescale=0,9000&return_mask=true
+https://<titiler-endpoint>/stac/bbox/13.86148243891681,36.95257399124932,15.111074610520053,37.94752813015372/512x512.png?url=https://raw.githubusercontent.com/stac-extensions/render/main/examples/item-sentinel2.json&assets=B12&assets=B08&assets=B04&reproject=nearest&resampling=nearest&rescale=0,5000&rescale=0,7000&rescale=0,9000&return_mask=true
 ```
 
 **Result**: Lava thermal signature of Mount Etna eruption (February 2021)
@@ -444,14 +444,14 @@ If this case, the parameters to titiler must be extracted from both the virtual 
 | expression        | Band math formula as defined in field `vrt:algorithm`                            | `(B08-B04)/(B08+B04)`                                                                         |
 | rescale           | Delimited Min,Max bounds defined in `rescale` field                              | `-1,1`                                                                                        |
 | colormap_name     | Color map name as defined in `colormap_name`, lowercased                         | `ylgn`                                                                                        |
-| resampling_method | Resampling method to use when reprojecting the raster as defined in `resampling` | `average`                                                                                     |
+| reproject, resampling | Resampling algorithm as defined in `resampling` | `average` |
 
 Example URL, using a self-hosted or public [titiler](https://github.com/developmentseed/titiler) instance.
 titiler combines multiple `assets` positionally, so the `expression` sent to titiler must reference them as
 `b1`, `b2`, ... in the order given by `assets` (here `b1` = `B08`, `b2` = `B04`), rather than by their asset names:
 
 ```text
-https://<titiler-endpoint>/stac/preview.png?url=https://raw.githubusercontent.com/stac-extensions/render/main/examples/item-sentinel2.json&assets=B08&assets=B04&expression=(b1-b2)/(b1%2Bb2)&max_size=512&width=512&resampling_method=average&rescale=-1,1&colormap_name=ylgn&return_mask=true
+https://<titiler-endpoint>/stac/preview.png?url=https://raw.githubusercontent.com/stac-extensions/render/main/examples/item-sentinel2.json&assets=B08&assets=B04&expression=(b1-b2)/(b1%2Bb2)&max_size=512&width=512&reproject=average&resampling=average&rescale=-1,1&colormap_name=ylgn&return_mask=true
 ```
 
 **Result**: Sentinel-2 Normalized Difference Vegetation Index (NDVI), tile 33SVB (Sicily, Italy).
@@ -496,7 +496,7 @@ renders it using a `style` expression (from [`ol/expr/expression`](https://openl
 | `sources[].nodata` | `nodata` | Nodata value for that source |
 | a numeric `ol/expr/expression` assigned to `style.color`, using the same operators as above | `expression` (when `expression_type` is `openlayers`) | See [ol/expr/expression](https://openlayers.org/en/latest/apidoc/module-ol_expr_expression.html) for the full operator list, including arithmetic |
 | — | `expression` (when `expression_type` is `numexpr` or not set) | OpenLayers can't read a NumExpr string. The client translates the formula to an `ol/expr/expression`, or uses a web map link that delivers the render |
-| — | `resampling` | Not exposed by `ol/source/GeoTIFF`; resampling is handled internally by the WebGL renderer |
+| `interpolate` option of the `GeoTIFF` source | `resampling` | `false` for `nearest` (nearest neighbour), `true` for all other values (linear interpolation, the default) |
 
 Example, rendering the [Shortwave Infra-red example](#shortwave-infra-red-visual-thermal-signature-example)'s
 `sir` render (`assets: ["B12", "B08", "B04"]`, `rescale: [[0,5000],[0,7000],[0,9000]]`):
@@ -544,7 +544,7 @@ in order to provide a cross link to the render object.
   "rel": "xyz",
   "type": "image/png",
   "title": "NDVI",
-  "href": "https://<titiler-endpoint>/stac/preview.png?url=https://raw.githubusercontent.com/stac-extensions/render/main/examples/item-sentinel2.json&assets=B08&assets=B04&expression=(b1-b2)/(b1%2Bb2)&max_size=512&width=512&resampling_method=average&rescale=-1,1&colormap_name=ylgn&return_mask=true",
+  "href": "https://<titiler-endpoint>/stac/preview.png?url=https://raw.githubusercontent.com/stac-extensions/render/main/examples/item-sentinel2.json&assets=B08&assets=B04&expression=(b1-b2)/(b1%2Bb2)&max_size=512&width=512&reproject=average&resampling=average&rescale=-1,1&colormap_name=ylgn&return_mask=true",
   "render": "ndvi"
 }
 ```
