@@ -45,7 +45,8 @@ The fields in the table below can be used in these parts of STAC documents:
 | colormap      | [Colormap Object](#colormap-object) | An explicit colormap. It takes precedence over `colormap_name`. See [Colormaps](#colormaps). |
 | color_formula | string    | [Color formula](https://developmentseed.org/titiler/user_guide/rendering/#color-formula) that must be applied for a raster band                                            |
 | resampling    | string    | Resampling algorithm to apply to the referenced assets. See [GDAL resampling algorithm](https://gdal.org/programs/gdalwarp.html#cmdoption-gdalwarp-r) for some examples. |
-| expression    | string, object, array | Band arithmetic formula to apply to the referenced assets. The format is defined by the rendering application, e.g. a [TiTiler](https://developmentseed.org/titiler/) band math string or a [MapLibre](https://maplibre.org/maplibre-style-spec/expressions/) style expression array. |
+| expression    | string, \[any] | Expression that computes the rendered value(s) from the referenced assets, e.g. a band arithmetic formula. Its dialect is given by `expression_type`. See [Expression dialects](#expression-dialects). |
+| expression_type | string  | Dialect of `expression`, one of the values in [Expression dialects](#expression-dialects). Defaults to `numexpr`. If it is set, `expression` MUST also be set. |
 | minmax_zoom   | \[int]    | Zoom levels range applicable for the visualization                                                                                                                       |
 | bidx          | \[\[int, string]] | Band(s) to select from each referenced asset, one entry per position in `assets` (an asset needing no sub-selection uses an empty array `[]`). Each selector is either a 1-based band index (matching the GDAL/rio-tiler/titiler convention) or a band name matching the `name` of a Band Object declared on that asset (via `eo:bands`, `raster:bands`, or the STAC [common `bands`](https://github.com/radiantearth/stac-spec/blob/v1.1.0/commons/common-metadata.md#bands) construct) — useful since `name` is not required on a Band Object. See [Band references](#band-references). |
 | asset_as_band | boolean   | Treat assets in `expression` as single bands. Required when expression uses multiple assets           |
@@ -234,6 +235,41 @@ It is specified as a 2 dimensions array of delimited Min,Max range per band.
 
 A prescaling can also be performed according to the `offset` and `scale` fields value of the
 [raster](https://github.com/stac-extensions/raster) extension.
+
+## Expression dialects
+
+An `expression` can be written in different dialects, which are not compatible with each other.
+`expression_type` identifies the dialect, so that a client knows how to read the expression or that it
+can't read it. Only the following values are permitted:
+
+| `expression_type`     | `expression` | Dialect |
+| --------------------- | ------------ | ------- |
+| `numexpr` (default)   | string       | A formula with the [operators and functions of NumExpr](https://numexpr.readthedocs.io/en/latest/user_guide.html#supported-operators), as used by TiTiler and rio-tiler. |
+| `openlayers`          | \[any]       | An [OpenLayers expression](https://openlayers.org/en/latest/apidoc/module-ol_expr_expression.html), as used in the styles of WebGL tile layers. |
+
+If `expression_type` is not provided, the expression is a NumExpr string.
+An array is thus only permitted together with its `expression_type`.
+
+The same NDVI formula in the two dialects:
+
+```json
+"expression": "(B08-B04)/(B08+B04)"
+```
+
+```json
+"expression": ["/", ["-", ["band", 2], ["band", 1]], ["+", ["band", 2], ["band", 1]]],
+"expression_type": "openlayers"
+```
+
+In an OpenLayers expression, `["band", n]` is the n-th selected band, in the order given by `assets` and `bidx`,
+starting at 1.
+
+A client that does not support the dialect of a render SHOULD NOT draw the render, or SHOULD use a
+web map link that delivers it (see [Links](#links)).
+
+More dialects can be added in future versions of this extension. Stylesheets for complete style documents
+(e.g. SLD or MapLibre styles) are not expressions.
+They are defined in the [Maps Extension](https://github.com/stac-extensions/maps).
 
 ## Dynamic tile servers integration
 

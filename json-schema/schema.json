@@ -202,6 +202,12 @@
         {
           "type": "object",
           "required": [
+            "expression_type"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
             "minmax_zoom"
           ]
         },
@@ -224,6 +230,48 @@
       "type": "object",
       "required": [
         "assets"
+      ],
+      "allOf": [
+        {
+          "$comment": "expression_type can't be used without expression.",
+          "if": {
+            "required": [
+              "expression_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "expression"
+            ]
+          }
+        },
+        {
+          "$comment": "OpenLayers expressions are arrays. All other expressions (incl. the default dialect) are strings.",
+          "if": {
+            "required": [
+              "expression_type"
+            ],
+            "properties": {
+              "expression_type": {
+                "const": "openlayers"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expression": {
+                "type": "array"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "expression": {
+                "type": "string"
+              }
+            }
+          }
+        }
       ],
       "properties": {
         "assets": {
@@ -448,7 +496,17 @@
           "type": "string"
         },
         "expression": {
-          "type": ["string", "object", "array"]
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "expression_type": {
+          "type": "string",
+          "enum": [
+            "numexpr",
+            "openlayers"
+          ]
         },
         "minmax_zoom": {
           "type": "array",

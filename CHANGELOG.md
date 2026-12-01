@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   string ([#14](https://github.com/stac-extensions/render/issues/14)). The schema enforces it with an `enum`
   of the 182 colormap names registered in matplotlib 3.11.2 (including `_r` variants); names are
   case-sensitive, so e.g. `ylgn` must be written `YlGn`
+- **Breaking:** `expression` is a string or an array, no longer an object
+  ([#28](https://github.com/stac-extensions/render/pull/28))
 
 - **BREAKING**: `colormap` is now a Colormap Object that is defined in this extension, with a `type`
   (`interpolate`, `step` or `match`) and `stops` in data values. Each stop has a `value`, a `color` and an
@@ -32,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `expression_type` for the dialect of `expression` ([#28](https://github.com/stac-extensions/render/pull/28))
 - Extend `bidx` to accept a band name (matching the `name` of a Band Object declared on the asset via
   `eo:bands`, `raster:bands`, or the STAC 1.1+ common `bands` construct) as an alternative to a 1-based index
   ([#18](https://github.com/stac-extensions/render/issues/18))
