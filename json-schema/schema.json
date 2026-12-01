@@ -50,15 +50,12 @@
             "properties": {
               "links": {
                 "type": "array",
-                "contains": {
+                "items": {
                   "type": "object",
-                  "required": [
-                    "rel",
-                    "render"
-                  ],
                   "properties": {
                     "render": {
-                      "type": "string"
+                      "type": "string",
+                      "minLength": 1
                     }
                   }
                 }
@@ -413,12 +410,6 @@
             "numexpr",
             "openlayers"
           ]
-        },
-        "minmax_zoom": {
-          "type": "array",
-          "items": {
-            "type": "number"
-          }
         },
         "bidx": {
           "type": "array",

@@ -9,7 +9,17 @@
 
 This document explains the Rendering Extension to the [SpatioTemporal Asset Catalog](https://github.com/radiantearth/stac-spec) (STAC) specification.
 
-Rendering extension aims at providings consumers with the possible rendering of an item or a collection (e.g. on a online map)
+The Rendering Extension describes how the pixel values of raster assets are transformed into an image:
+which assets and bands are used, and how their values are computed, scaled and colored.
+
+A render is independent of the software that draws it. The same render can be used by a dynamic tile server,
+by a web mapping library that reads the assets directly, or by a desktop GIS.
+[Renderer integration](#renderer-integration) shows how to translate a render for specific software.
+
+A render does not describe a map. The projection, the default extent, the order of the layers and the
+resolution range in which a layer is visible are defined by the [Maps Extension](https://github.com/stac-extensions/maps).
+The services that deliver a render are described by the [Web Map Links Extension](https://github.com/stac-extensions/web-map-links),
+see [Links](#links).
 
 - Examples:
   - [Landsat-8 example](examples/item-landsat8.json): Shows the basic usage of the extension in a landsat-8 STAC Item
@@ -47,11 +57,14 @@ The fields in the table below can be used in these parts of STAC documents:
 | resampling    | string    | Resampling algorithm to apply to the referenced assets. See [GDAL resampling algorithm](https://gdal.org/programs/gdalwarp.html#cmdoption-gdalwarp-r) for some examples. |
 | expression    | string, \[any] | Expression that computes the rendered value(s) from the referenced assets, e.g. a band arithmetic formula. Its dialect is given by `expression_type`. See [Expression dialects](#expression-dialects). |
 | expression_type | string  | Dialect of `expression`, one of the values in [Expression dialects](#expression-dialects). Defaults to `numexpr`. If it is set, `expression` MUST also be set. |
-| minmax_zoom   | \[int]    | Zoom levels range applicable for the visualization                                                                                                                       |
 | bidx          | \[\[int, string]] | Band(s) to select from each referenced asset, one entry per position in `assets` (an asset needing no sub-selection uses an empty array `[]`). Each selector is either a 1-based band index (matching the GDAL/rio-tiler/titiler convention) or a band name matching the `name` of a Band Object declared on that asset (via `eo:bands`, `raster:bands`, or the STAC [common `bands`](https://github.com/radiantearth/stac-spec/blob/v1.1.0/commons/common-metadata.md#bands) construct) — useful since `name` is not required on a Band Object. See [Band references](#band-references). |
 | asset_as_band | boolean   | Treat assets in `expression` as single bands. Required when expression uses multiple assets           |
 
 The `render` object is open ended, so additional fields can be provided according to the needs of the rendering application.
+
+In v2.x and earlier, a render had the field `minmax_zoom`. It was removed, because a zoom level has a different
+meaning in each mapping library and tiling scheme. Use `min_resolution` and `max_resolution` of a layer in the
+[Maps Extension](https://github.com/stac-extensions/maps) instead.
 
 ## Colormaps
 
@@ -222,7 +235,7 @@ whether it can resolve band names directly, or whether a client must perform thi
 
 ## Rescaling
 
-A rescaling of the values from the source asset(s) to the destination asset can be defined using the `vrt:rescale` field.
+A rescaling of the values from the source asset(s) to the rendered image can be defined using the `rescale` field.
 It is specified as a 2 dimensions array of delimited Min,Max range per band.
 
 ```json
@@ -490,9 +503,9 @@ const layer = new TileLayer({
 
 ## Links
 
-It is highly suggested to have a web map link in the `links` section of the STAC Item as described in the
-[Web Map Link extension](https://github.com/stac-extensions/web-map-links) to allow application to
-find the tiling endpoint of the dynamic tile server.
+If a service delivers a render (e.g. a dynamic tile server), it is recommended to add a web map link to the
+`links` section, as described in the [Web Map Link extension](https://github.com/stac-extensions/web-map-links).
+A web map link is not required: a client can also draw a render directly from the assets.
 
 ### Additional Attributes
 
