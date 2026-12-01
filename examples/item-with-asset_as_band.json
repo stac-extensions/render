@@ -79,6 +79,7 @@
           ]
         },
         "expression": "where(rbr>0.7,5,where(rbr>0.6,4,where(rbr>0.5,3,where(rbr>0.4,2,where(rbr>0.3,1,0)))))",
+        "expression_type": "numexpr",
         "asset_as_band": true
       },
       "dnbr-overview": {
