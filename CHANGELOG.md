@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   string ([#14](https://github.com/stac-extensions/render/issues/14)). The schema enforces it with an `enum`
   of the 182 colormap names registered in matplotlib 3.11.2 (including `_r` variants); names are
   case-sensitive, so e.g. `ylgn` must be written `YlGn`
+- **Breaking:** `resampling` is a closed list of algorithms
+  ([#NN](https://github.com/stac-extensions/render/pull/NN))
 - **Breaking:** `expression` is a string or an array, no longer an object
   ([#28](https://github.com/stac-extensions/render/pull/28))
 - **Breaking:** `colormap` is now a Colormap Object that is defined in this extension, with a `type`

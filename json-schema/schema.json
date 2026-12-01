@@ -396,7 +396,23 @@
           "type": "string"
         },
         "resampling": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "nearest",
+            "bilinear",
+            "cubic",
+            "cubic_spline",
+            "lanczos",
+            "average",
+            "rms",
+            "mode",
+            "max",
+            "min",
+            "med",
+            "q1",
+            "q3",
+            "sum"
+          ]
         },
         "expression": {
           "type": [

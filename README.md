@@ -54,7 +54,7 @@ The fields in the table below can be used in these parts of STAC documents:
 | colormap_name | string    | Name of a standard [matplotlib colormap](https://matplotlib.org/3.11.2/users/explain/colors/colormaps.html) (e.g. `viridis`, `YlGn`), including the reversed `_r` variants. The schema validates it against the colormaps registered in matplotlib 3.11.2, case-sensitively. Other names are not permitted, use `colormap` instead. See [Colormaps](#colormaps). |
 | colormap      | [Colormap Object](#colormap-object) | An explicit colormap. It takes precedence over `colormap_name`. See [Colormaps](#colormaps). |
 | color_formula | string    | [Color formula](https://developmentseed.org/titiler/user_guide/rendering/#color-formula) that must be applied for a raster band                                            |
-| resampling    | string    | Resampling algorithm to apply to the referenced assets. See [GDAL resampling algorithm](https://gdal.org/programs/gdalwarp.html#cmdoption-gdalwarp-r) for some examples. |
+| resampling    | string    | Resampling algorithm to apply to the referenced assets, one of the values in [Resampling](#resampling). If not set, the renderer selects the algorithm. |
 | expression    | string, \[any] | Expression that computes the rendered value(s) from the referenced assets, e.g. a band arithmetic formula. Its dialect is given by `expression_type`. See [Expression dialects](#expression-dialects). |
 | expression_type | string  | Dialect of `expression`, one of the values in [Expression dialects](#expression-dialects). Defaults to `numexpr`. If it is set, `expression` MUST also be set. |
 | bidx          | \[\[int, string]] | Band(s) to select from each referenced asset, one entry per position in `assets` (an asset needing no sub-selection uses an empty array `[]`). Each selector is either a 1-based band index (matching the GDAL/rio-tiler/titiler convention) or a band name matching the `name` of a Band Object declared on that asset (via `eo:bands`, `raster:bands`, or the STAC [common `bands`](https://github.com/radiantearth/stac-spec/blob/v1.1.0/commons/common-metadata.md#bands) construct) — useful since `name` is not required on a Band Object. See [Band references](#band-references). |
@@ -248,6 +248,32 @@ It is specified as a 2 dimensions array of delimited Min,Max range per band.
 
 A prescaling can also be performed according to the `offset` and `scale` fields value of the
 [raster](https://github.com/stac-extensions/raster) extension.
+
+## Resampling
+
+`resampling` is the algorithm that computes a pixel of the image from the pixels of the data, when the two
+grids are different (other resolution or other projection). Only the following values are permitted.
+They are the algorithms of [gdalwarp](https://gdal.org/programs/gdalwarp.html#cmdoption-gdalwarp-r),
+with the names that rasterio and TiTiler use:
+
+| `resampling` | GDAL name | Algorithm |
+| ------------ | --------- | --------- |
+| `nearest` | `near` | Nearest neighbour. Use it for classes and other discrete values. |
+| `bilinear` | `bilinear` | Bilinear interpolation |
+| `cubic` | `cubic` | Cubic convolution |
+| `cubic_spline` | `cubicspline` | Cubic B-spline |
+| `lanczos` | `lanczos` | Lanczos windowed sinc |
+| `average` | `average` | Weighted average of the contributing pixels |
+| `rms` | `rms` | Root mean square of the contributing pixels |
+| `mode` | `mode` | Most frequent value of the contributing pixels |
+| `max` | `max` | Maximum of the contributing pixels |
+| `min` | `min` | Minimum of the contributing pixels |
+| `med` | `med` | Median of the contributing pixels |
+| `q1` | `q1` | First quartile of the contributing pixels |
+| `q3` | `q3` | Third quartile of the contributing pixels |
+| `sum` | `sum` | Weighted sum of the contributing pixels |
+
+A renderer that does not support the algorithm SHOULD use the nearest algorithm that it supports.
 
 ## Expression dialects
 
