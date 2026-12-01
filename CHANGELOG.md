@@ -42,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   single multi-band asset (PlanetScope's 8-band analytic product), using STAC 1.1.0's common `bands` construct
 - Add an OpenLayers integration section ([#29](https://github.com/stac-extensions/render/pull/29))
 
+### Fixed
+
+- The JSON Schema now validates each render in a Collection. Before, a Collection was valid if only one of
+  its renders was valid ([#38](https://github.com/stac-extensions/render/issues/38))
+
 ## [2.1.0] - 2026-09-22
 
 ### Added
