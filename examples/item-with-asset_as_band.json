@@ -123,7 +123,31 @@
           "red_pre",
           "green_pre"
         ],
-        "color_formula": "Gamma RGB 1.5 Saturation 1 Sigmoidal RGB 10 0.3",
+        "color_formula": [
+          {
+            "operation": "gamma",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "value": 1.5
+          },
+          {
+            "operation": "saturation",
+            "value": 1
+          },
+          {
+            "operation": "sigmoidal",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "contrast": 10,
+            "bias": 0.3
+          }
+        ],
         "resampling": "nearest"
       },
       "civ-overview-post": {
@@ -133,7 +157,31 @@
           "red_post",
           "green_post"
         ],
-        "color_formula": "Gamma RGB 1.5 Saturation 1 Sigmoidal RGB 10 0.3",
+        "color_formula": [
+          {
+            "operation": "gamma",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "value": 1.5
+          },
+          {
+            "operation": "saturation",
+            "value": 1
+          },
+          {
+            "operation": "sigmoidal",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "contrast": 10,
+            "bias": 0.3
+          }
+        ],
         "resampling": "nearest"
       },
       "trc-overview-pre": {
@@ -143,7 +191,31 @@
           "green_pre",
           "blue_pre"
         ],
-        "color_formula": "Gamma RGB 1.5 Saturation 1 Sigmoidal RGB 10 0.3",
+        "color_formula": [
+          {
+            "operation": "gamma",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "value": 1.5
+          },
+          {
+            "operation": "saturation",
+            "value": 1
+          },
+          {
+            "operation": "sigmoidal",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "contrast": 10,
+            "bias": 0.3
+          }
+        ],
         "resampling": "nearest"
       },
       "trc-overview-post": {
@@ -153,7 +225,31 @@
           "green_post",
           "blue_post"
         ],
-        "color_formula": "Gamma RGB 1.5 Saturation 1 Sigmoidal RGB 10 0.3",
+        "color_formula": [
+          {
+            "operation": "gamma",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "value": 1.5
+          },
+          {
+            "operation": "saturation",
+            "value": 1
+          },
+          {
+            "operation": "sigmoidal",
+            "bands": [
+              1,
+              2,
+              3
+            ],
+            "contrast": 10,
+            "bias": 0.3
+          }
+        ],
         "resampling": "nearest"
       }
     }
