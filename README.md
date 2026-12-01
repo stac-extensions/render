@@ -261,14 +261,16 @@ The value is a list of operations, separated by a space or by a comma and a spac
 | ------------------------------- | ---------- | --------- |
 | `gamma BANDS VALUE`             | `out = in ^ (1 / VALUE)` | `VALUE` is greater than 0. A value greater than 1 makes the image brighter. |
 | `sigmoidal BANDS CONTRAST BIAS` | `out = (s(CONTRAST * (in - BIAS)) - s(-CONTRAST * BIAS)) / (s(CONTRAST * (1 - BIAS)) - s(-CONTRAST * BIAS))` with `s(x) = 1 / (1 + e^-x)` | `CONTRAST` 0 changes nothing, 3 is typical, 20 is a lot. A negative value applies the inverse function, which decreases the contrast. `BIAS` is between 0 and 1. A value greater than 0.5 makes the image darker. |
-| `saturation PROPORTION`         | The chroma of each pixel in the LCH color space is multiplied by `PROPORTION`. | `PROPORTION` is 0 or greater. 0 gives a grayscale image, 1 changes nothing. |
+| `saturation PROPORTION`         | The pixel is converted from sRGB to the CIE LCH(ab) color space (through CIE XYZ and CIE Lab, white point D65). The chroma is multiplied by `PROPORTION`. Lightness and hue do not change. | `PROPORTION` is 0 or greater. 0 gives a grayscale image, 1 changes nothing. |
 
 The following rules apply:
 
 - `BANDS` is one to three of the letters `R`, `G`, `B` or of the digits `1`, `2`, `3`. They are the first, the
   second and the third band of the render. `saturation` has no `BANDS` argument and needs a render with three bands.
 - The operations are applied in the given order.
-- The operations are applied after `rescale`, to values between 0 (the minimum of `rescale`) and 1 (the maximum).
+- The operations are applied after `rescale` and before a colormap (`colormap_name` or `colormap`).
+- The operations use values between 0 and 1: 0 is the minimum of `rescale` and 1 is the maximum.
+  If `rescale` is not set, 0 and 1 are the limits of the integer data type of the data.
   The results are limited to this range.
 - The names of the operations and the band letters are not case-sensitive.
 
