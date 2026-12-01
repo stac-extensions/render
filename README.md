@@ -455,8 +455,8 @@ renders it using a `style` expression (from [`ol/expr/expression`](https://openl
 | `['interpolate', ['linear'], ['band', N], min, 0, max, 1]`, composed per band with `['array', ...]` | `rescale` | Per-band Min,Max bounds |
 | `['palette', index, colors]` (discrete) or `['interpolate', ...]` color stops (continuous) | `colormap_name` / `colormap` | OpenLayers ships no named palettes; color stops/values must be supplied explicitly |
 | `sources[].nodata` | `nodata` | Nodata value for that source |
-| a numeric `ol/expr/expression` assigned to `style.color`, using the same operators as above | `expression` (when `expression_type` is `application/vnd.openlayers.expression+json`) | See [ol/expr/expression](https://openlayers.org/en/latest/apidoc/module-ol_expr_expression.html) for the full operator list, including arithmetic |
-| — | `expression` (when `expression_type` is `text/x-numexpr` or not set) | OpenLayers can't read a NumExpr string. The client translates the formula to an `ol/expr/expression`, or uses a web map link that delivers the render |
+| a numeric `ol/expr/expression` assigned to `style.color`, using the same operators as above | `expression` (when `expression_type` is `openlayers`) | See [ol/expr/expression](https://openlayers.org/en/latest/apidoc/module-ol_expr_expression.html) for the full operator list, including arithmetic |
+| — | `expression` (when `expression_type` is `numexpr` or not set) | OpenLayers can't read a NumExpr string. The client translates the formula to an `ol/expr/expression`, or uses a web map link that delivers the render |
 | — | `resampling` | Not exposed by `ol/source/GeoTIFF`; resampling is handled internally by the WebGL renderer |
 
 Example, rendering the [Shortwave Infra-red example](#shortwave-infra-red-visual-thermal-signature-example)'s
