@@ -41,8 +41,8 @@ The fields in the table below can be used in these parts of STAC documents:
 | title         | string    | Optional title of the rendering                                                                                                                                          |
 | rescale       | \[float]  | 2 dimensions array of delimited Min,Max range per band. If not provided, the data will not be rescaled.                                                                  |
 | nodata        | float, string     | Nodata value to use for this render, overriding any nodata value already defined on the referenced assets (e.g. via the [raster](https://github.com/stac-extensions/raster) extension). If not set, implementations SHOULD fall back to the asset's own nodata value. |
-| colormap_name | string    | Name of a standard [matplotlib colormap](https://matplotlib.org/3.11.2/users/explain/colors/colormaps.html) (e.g. `viridis`, `YlGn`) to apply to a raster band, including the reversed `_r` variants. The schema validates it against the colormaps registered in matplotlib 3.11.2, case-sensitively. Third party colormaps are not supported, use `colormap` instead. |
-| colormap      | object    | [Color map JSON definition](https://developmentseed.org/titiler/user_guide/rendering/#custom-colormaps) that must be applied for a raster band                             |
+| colormap_name | string    | Name of a standard [matplotlib colormap](https://matplotlib.org/3.11.2/users/explain/colors/colormaps.html) (e.g. `viridis`, `YlGn`), including the reversed `_r` variants. The schema validates it against the colormaps registered in matplotlib 3.11.2, case-sensitively. Other names are not permitted, use `colormap` instead. See [Colormaps](#colormaps). |
+| colormap      | [Colormap Object](#colormap-object) | An explicit colormap. It takes precedence over `colormap_name`. See [Colormaps](#colormaps). |
 | color_formula | string    | [Color formula](https://developmentseed.org/titiler/user_guide/rendering/#color-formula) that must be applied for a raster band                                            |
 | resampling    | string    | Resampling algorithm to apply to the referenced assets. See [GDAL resampling algorithm](https://gdal.org/programs/gdalwarp.html#cmdoption-gdalwarp-r) for some examples. |
 | expression    | string, object, array | Band arithmetic formula to apply to the referenced assets. The format is defined by the rendering application, e.g. a [TiTiler](https://developmentseed.org/titiler/) band math string or a [MapLibre](https://maplibre.org/maplibre-style-spec/expressions/) style expression array. |
@@ -51,6 +51,90 @@ The fields in the table below can be used in these parts of STAC documents:
 | asset_as_band | boolean   | Treat assets in `expression` as single bands. Required when expression uses multiple assets           |
 
 The `render` object is open ended, so additional fields can be provided according to the needs of the rendering application.
+
+## Colormaps
+
+A colormap gives a color to each value of a single band. This band is the selected band of the asset or the
+result of `expression`. There are two ways to give a colormap:
+
+- `colormap_name`: a name from a fixed list. The colormap is stretched across the range in `rescale`:
+  the first color is for the minimum, the last color is for the maximum.
+- `colormap`: an explicit [Colormap Object](#colormap-object). Its stops are data values.
+  `rescale` does not apply to it.
+
+If a render has the two fields, `colormap` takes precedence and clients MUST draw it as given.
+In this case, `colormap_name` is only a hint: it SHOULD name the colormap that `colormap` describes,
+and `rescale` SHOULD be the range that makes the two equal.
+
+A render without a colormap can get its colors from the metadata of the band, e.g. `color_hint` in
+`classification:classes` of the [Classification Extension](https://github.com/stac-extensions/classification).
+
+### Colormap Object
+
+| Field Name | Type                                            | Description |
+| ---------- | ----------------------------------------------- | ----------- |
+| type       | string                                          | **REQUIRED**. One of `interpolate`, `step` or `match`. |
+| stops      | \[[Colormap Stop Object](#colormap-stop-object)] | **REQUIRED**. The stops, in ascending order of `value`. Each `value` MUST be unique. `interpolate` needs a minimum of two stops, the other types a minimum of one. |
+
+The `type` tells how the values between and outside the stops are drawn:
+
+| Type          | Between the stops | Outside the stops |
+| ------------- | ----------------- | ----------------- |
+| `interpolate` | Linear interpolation in sRGB between the two adjacent stops. | Clamped: the color of the first stop below it, the color of the last stop above it. |
+| `step`        | A stop applies from its `value` (included) to the `value` of the next stop (excluded). | The last stop applies to all values above it. Values below the first stop are transparent. |
+| `match`       | Only values equal to a stop are drawn. | All other values are transparent. |
+
+For all types, `nodata` values are transparent.
+
+### Colormap Stop Object
+
+| Field Name | Type   | Description |
+| ---------- | ------ | ----------- |
+| value      | number | **REQUIRED**. The data value of the stop. |
+| color      | string | **REQUIRED**. The color as a hexadecimal string, `#RRGGBB` or `#RRGGBBAA`. |
+| title      | string | A short description of what the value means, e.g. the name of a class. Clients can use it in a legend. |
+
+A continuous color ramp:
+
+```json
+"colormap": {
+  "type": "interpolate",
+  "stops": [
+    { "value": -1, "color": "#A50026" },
+    { "value": 0, "color": "#FFFFBF" },
+    { "value": 1, "color": "#006837" }
+  ]
+}
+```
+
+Classes from value ranges:
+
+```json
+"colormap": {
+  "type": "step",
+  "stops": [
+    { "value": -1, "color": "#A50026", "title": "Water" },
+    { "value": 0.2, "color": "#FFFFBF", "title": "Sparse vegetation" },
+    { "value": 0.5, "color": "#006837", "title": "Dense vegetation" }
+  ]
+}
+```
+
+Classes from exact values:
+
+```json
+"colormap": {
+  "type": "match",
+  "stops": [
+    { "value": 1, "color": "#1A9850", "title": "Forest" },
+    { "value": 2, "color": "#D73027", "title": "Urban" }
+  ]
+}
+```
+
+In v2.x and earlier, `colormap` was an object without a schema, in the format of TiTiler. This form is no
+longer valid. A dictionary of values and colors becomes a `match` colormap, a list of intervals becomes a
+`step` colormap.
 
 ## Assets reference
 
@@ -175,8 +259,8 @@ by simply specifying the `url` and `assets` query parameters.
 | `expression`    | `expression`                           | Band arithmetic formula as defined in field `expression`                                                                            |
 | `nodata`        | `nodata` or `nodata` `raster:bands`    | If not provided in `nodata` field, the nodata value can be read from the `nodata` field of the corresponding `raster:bands` object. |
 | `unscale`       | `scale` and `offset` in `raster:bands` | Scale and Offset value defined in `scale` and `offset` fields of the corresponding `raster:bands` item                              |
-| `colormap_name` | `colormap_name`                        | Color map name defined in `colormap` field of the `asset`                                                                           |
-| `colormap`      | `colormap`                             | Color map JSON definition as defined in `colormap` object of the `asset` (overrides `colormap_name` if present )                    |
+| `colormap_name` | `colormap_name`                        | Color map name defined in the `colormap_name` field, in lowercase. Not sent if `colormap` is present.                                |
+| `colormap`      | `colormap`                             | Color map converted from the [Colormap Object](#colormap-object), see below (overrides `colormap_name` if present).                 |
 | `color_formula` | `color_formula`                        | Color formula as defined in `color_formula` field of the `asset`                                                                    |
 | `resampling`    | `resampling`                           | Resampling method to use when reprojecting the raster.                                                                              |
 | `assets=<name>\|bidx=<i1>,<i2>` (or the legacy `bidx` param) | `bidx`, resolving any name-based selector to a 1-based index via the asset's band metadata | Per-asset dataset band indexes. See [Band references](#band-references). |
@@ -192,6 +276,15 @@ Titiler delegates colormaps to [rio-tiler](https://github.com/cogeotiff/rio-tile
 
 A client sending `colormap_name` to titiler MUST lowercase the value first, and SHOULD verify the resulting
 name is one titiler actually supports (`GET /colorMaps` lists the registered names) before assuming a match.
+
+Titiler does not read the [Colormap Object](#colormap-object) directly. A client converts it to the
+JSON value of the `colormap` query parameter and does not send `rescale`:
+
+| Type          | Titiler `colormap` value |
+| ------------- | ------------------------ |
+| `match`       | A dictionary with one entry for each stop, e.g. `{"1": "#1A9850", "2": "#D73027"}`. |
+| `step`        | A list of intervals, one for each stop, from its `value` to the `value` of the next stop, e.g. `[[[-1, 0.2], "#A50026"], [[0.2, 0.5], "#FFFFBF"], [[0.5, 1], "#006837"]]`. The last interval ends at the maximum of the data. |
+| `interpolate` | No direct equivalent. The client computes a list of narrow intervals (e.g. 256) between the first and the last stop, with interpolated colors. |
 
 #### Shortwave Infra-red visual thermal signature example
 

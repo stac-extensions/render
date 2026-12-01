@@ -439,7 +439,7 @@
           ]
         },
         "colormap": {
-          "type": "object"
+          "$ref": "#/definitions/colormap"
         },
         "color_formula": {
           "type": "string"
@@ -479,6 +479,63 @@
         }
       },
       "additionalProperties": true
+    },
+    "colormap": {
+      "type": "object",
+      "required": [
+        "type",
+        "stops"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "interpolate",
+            "step",
+            "match"
+          ]
+        },
+        "stops": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/colormap_stop"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "interpolate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stops": {
+            "minItems": 2
+          }
+        }
+      }
+    },
+    "colormap_stop": {
+      "type": "object",
+      "required": [
+        "value",
+        "color"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
     }
   }
 }
