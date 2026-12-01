@@ -40,19 +40,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   [#39](https://github.com/stac-extensions/render/issues/39))
 - `colormap` takes precedence over `colormap_name`, and `rescale` does not apply to `colormap`
   ([#39](https://github.com/stac-extensions/render/issues/39))
-- The extension is independent of the renderer and defines the transformation of pixel values only ([#43](https://github.com/stac-extensions/render/pull/43))
-- The JSON Schema no longer requires a link with the `render` attribute ([#43](https://github.com/stac-extensions/render/pull/43))
+- The extension is independent of the renderer and defines the transformation of pixel values only
+  ([#36](https://github.com/stac-extensions/render/pull/36), [#43](https://github.com/stac-extensions/render/pull/43))
+- The JSON Schema no longer requires a link with the `render` attribute
+  ([#37](https://github.com/stac-extensions/render/issues/37), [#43](https://github.com/stac-extensions/render/pull/43))
 
 ### Removed
 
 - **Breaking:** `minmax_zoom`, replaced by the resolution range of a layer in the
-  [Maps Extension](https://github.com/stac-extensions/maps) ([#43](https://github.com/stac-extensions/render/pull/43))
+  [Maps Extension](https://github.com/stac-extensions/maps) ([#16](https://github.com/stac-extensions/render/issues/16), [#43](https://github.com/stac-extensions/render/pull/43))
 
 ### Fixed
 
 - The JSON Schema now validates each render in a Collection. Before, a Collection was valid if only one of
   its renders was valid ([#38](https://github.com/stac-extensions/render/issues/38))
-- The Rescaling section named `vrt:rescale` instead of `rescale` ([#43](https://github.com/stac-extensions/render/pull/43))
+- The Rescaling section named `vrt:rescale` instead of `rescale`
+  ([#37](https://github.com/stac-extensions/render/issues/37), [#43](https://github.com/stac-extensions/render/pull/43))
 
 ## [2.1.0] - 2026-09-22
 
